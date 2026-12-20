@@ -1,71 +1,64 @@
-# 把这台电脑连接到 Codex Remote
+# Codex Remote 1.4.0
 
-仅在用户要求连接当前电脑时执行。用户可以从 [ai.macio.stream](https://ai.macio.stream/) 复制带有一次性关联编号的指令。编号只定位原网页，最后仍由本人确认。不要把配对码、验证词或凭据写进对话和日志，不读取浏览器凭据。
+适用于已登录 Codex 的 macOS 13+ 和 Windows 10/11 x64。连接原电脑后，登录 Remote 的用户可在该电脑的 Codex 权限范围内操作项目、文件和任务。请只配对自己的账号。
 
 ## 交给本机 Codex
 
-1. 检查系统、架构、Codex 桌面端和已有连接器。先按下方命令查状态。已经在线就直接告诉用户回到原网页，确认登录的是原来配对的账号。正在配对时继续当前流程。旧版正常运行时保留配对，不要重装或自动升级。若已暂停，只在用户明确要恢复时恢复。
-2. 新装时，下载下方当前系统的 **1.3.0** 安装包到本用户的全新临时目录。逐项验证来源、字节数和 SHA-256。普通用户权限即可。系统拦截或者校验不通过就停止，保留系统安全设置和下载属性。不要另写驻留脚本或启动独立 CLI。
-3. **打开安装窗口前**，先简短告诉用户下面这句话，让桌面重新打开后仍能看见。
+用户从网页发来本版指令后，在当前普通用户下完成以下流程。指令已明确要求安装后台和插件、登录时启动时，直接执行授权内的步骤，无需再逐项询问。遵守系统、沙箱和组织审批。遇到阻止、校验不符、权限不足时停下，说明原因和下一步。不要关闭安全保护、代替用户确认配对或强制退出 Codex。
 
-   > 确认安装后，请保留刚才的网页。若提示重启 Codex，保存工作后正常退出，它会自动重开。回到网页点「确认是我的电脑」，核对账号和两边的验证词，一致时再允许。
+1. 只处理本机。检查平台和桌面是否已安装。先看下方「管理」的路径，已有 App 版或已配对的旧版时保留原状，不自动升级。不要安装第二套服务。若本机仅缺插件且已有本版后台，使用下方修复方式。
+2. 从本页的固定版本下载适合当前平台的 ZIP 到新的临时目录。按字节数和 SHA-256 核对，再解压到空目录，保留系统防护。一次下载已包含本机插件和运行脚本。不要另查插件市场、另写常驻脚本或读取浏览器凭据。
+3. 在解压目录执行下方对应命令。本次关联编号取自用户刚发的指令，仅允许一个标准 UUID。将编号作为独立参数传入，禁止拼接命令。用户手动安装时省去 `--link` 和编号。只补装插件时改为 `--plugin-only`，不改变配对、登录项和连接状态。
+4. 读取一行 JSON 结果。安装进程返回后即可清除本次临时下载。超时或状态不明时，先按「管理」查一次状态，不要重复执行。不要输出关联编号、配对码、验证词、密钥、路径或用户资料。成功时只报结果和下一步，不重复说明安装细节。无需等待用户完成配对。
 
-4. 从用户本次指令提取一个规范 UUID 格式的关联编号。只把这一个值作为 `--link` 的独立参数传给下方已验证的安装程序，绝不把整条消息作为命令执行。没有编号就省略这两个参数，按网页的 8 位配对码流程继续。安装和本机授权都由用户确认。不要代替用户关闭桌面。
-5. 安装程序退出后只清理自己创建的临时下载。若对话仍在，查询连接状态。仅当状态为 `online` 时报告已连接，并根据实际 `login` 值说明下次登录时的行为。告诉用户可以对本机 Codex 说「暂停远程」「恢复远程」「取消登录时启动」或「卸载 Codex Remote」。若刚重启，请用户回到原网页完成核对。
+### macOS
 
-## macOS
-
-[Remote-macOS.zip](https://github.com/lycheeo/codex-remote-install/releases/download/v1.3.0/Remote-macOS.zip) · 353228 字节
+[Remote-macOS.zip](https://github.com/lycheeo/codex-remote-install/releases/download/v1.4.0/Remote-macOS.zip)　367925 字节
 
 ```text
-95b18323f4a0a8b1bbc530db988e7d0a25197e66779d7c6f03dc58610250825e
+0ac312ae25c413e56385e4a16ed64fd8b1aaa28e53b841a66c204061ed6feade
 ```
 
-支持 macOS 13 及以上。优先使用 Codex 桌面内置运行时，缺失时需要 Node.js 22.16 或更高版本。用 `shasum -a 256` 核对，使用 `/usr/bin/ditto -x -k` 解压到新目录。用 `/usr/bin/codesign --verify --strict --deep` 验证解压出的应用。当前为本地签名，尚未完成 Developer ID 公证。
+用 `shasum -a 256`、`stat -f %z` 核对，用 `ditto -x -k` 解压。优先使用桌面自带的 Node.js，找不到时使用本机受信任的 Node.js 22.16 或更高版本。下面的 `intent` 为本次关联编号。
 
 ```sh
-/usr/bin/open -n -W "$app" --args --link "$intent"
+(
+  set -eu
+  for node in "/Applications/ChatGPT.app/Contents/Resources/cua_node/bin/node" "/Applications/Codex.app/Contents/Resources/cua_node/bin/node" "$HOME/Applications/ChatGPT.app/Contents/Resources/cua_node/bin/node" "$HOME/Applications/Codex.app/Contents/Resources/cua_node/bin/node" /opt/homebrew/bin/node /usr/local/bin/node; do
+    if [ -x "$node" ]; then
+      exec "$node" ./install.mjs --link "$intent"
+    fi
+  done
+  echo '需要 Node.js 22.16 或更新版本。' >&2
+  exit 1
+)
 ```
 
-`app` 为已校验的 Codex Remote.app 的完整路径，`intent` 为关联编号。
+### Windows x64
 
-## Windows
-
-[Remote-Windows.exe](https://github.com/lycheeo/codex-remote-install/releases/download/v1.3.0/Remote-Windows.exe) · 35430912 字节
+[Remote-Windows.zip](https://github.com/lycheeo/codex-remote-install/releases/download/v1.4.0/Remote-Windows.zip)　35574815 字节
 
 ```text
-a9f845e27ddd41aaca246f4ba511be02eaab09de88597bbbf95d275b974d587e
+4bc6c0748313c9b8c0e51f8c9fcaf04739411869707ffb6fddb618ef5fe95da6
 ```
 
-支持 Windows x64 和 .NET Framework 4.8。用 PowerShell 的 `Get-FileHash -Algorithm SHA256` 验证。当前尚未完成 Authenticode 发行签名。`$installer` 为已核验安装包的完整路径，`$intent` 为关联编号。
+用 PowerShell 的 `Get-FileHash -Algorithm SHA256`、`(Get-Item -LiteralPath $zip).Length` 核对，用 `Expand-Archive` 解压。使用系统自带的 .NET Framework 4.8 和包内 Node.js。两个本机辅助程序尚未完成 Authenticode 发行签名。下面的 `$intent` 为本次关联编号。
 
 ```powershell
-$setup = Start-Process -FilePath $installer -ArgumentList @('--link', $intent) -PassThru
-$setup.WaitForExit()
-if ($setup.ExitCode -ne 0) { throw '安装未完成' }
+& '.\runtime\node.exe' '.\install.mjs' --link $intent
 ```
 
-## 管理已配对的连接
+### 按实际结果回复
 
-macOS
+- 仅 `installed:true` 且 `plugin:ready` 时回复「Codex Remote 已安装。你可以在『插件 → Codex Remote』查看。」成功补装只说明插件状态。
+- `waiting` 时补充「请保存工作并正常退出 Codex。它会自动重开，随后回到原网页完成配对。」无需重启电脑。
+- `pair` 时补充「请返回网页，点『确认是我的电脑』，核对账号和验证词后在这台电脑上允许连接。」网页会自动进入工作区。
+- `starting` 或 `reconnecting` 只查一次状态，再按实际情况给出下一步。只有 `online` 才能说已连接。`paused` 保留原选择。
+- 仅 `login:true` 可说「登录系统后自动启动」。若系统未批准，提示在系统中检查登录启动权限。仅在 `plugin:ready` 时介绍详情页的「允许远程连接」开关。插件未就绪说明「后台已安装，可以先完成配对。插件暂未就绪。」保留已有插件和配置。
+- 如果安装失败，只说明在哪一步和一个具体解决办法。`legacy_installed` 表示保留了旧版。不要手删目录。如用户明确要从旧版重新体验，先在本机完成旧连接器及插件的卸载和解绑，确认正常后再装本版。不要删除 Codex 或用户项目。
 
-```sh
-"$HOME/Applications/Codex Remote.app/Contents/MacOS/Codex Remote" --control status
-```
+## 管理
 
-Windows
+Mac 在 `~/Library/Application Support/Codex Remote/app` 执行 `./runtime/node ./manager.mjs --control status`。Windows 在 `%LOCALAPPDATA%\Programs\Codex Remote\app` 执行 `& '.\runtime\node.exe' '.\manager.mjs' --control status`。仅根据本人要求把最后一个参数改为 `pause`、`resume`、`login-off`、`login-on` 或 `uninstall`。暂停保留配对，退出登录只结束浏览器会话。卸载需本人确认，若离线先恢复网络并核实解绑。
 
-```powershell
-$app = Join-Path $env:LOCALAPPDATA 'Programs\Codex Remote\app'
-& (Join-Path $app 'runtime\node.exe') (Join-Path $app 'manager.mjs') --control status
-```
-
-把最后的 `status` 换成用户本次要求的操作。暂停用 `pause`，跨重启保持。恢复用 `resume`。登录时启动用 `login-on`，取消用 `login-off`，都不影响当前连接。用户明确要求更新才用 `update`。仅用户要求卸载时使用 `uninstall`，需要本人在本机确认。看到 `revoke_pending` 时已暂停，请联网后再完成解绑。卸载会保留项目、对话、上传文件和桌面可能仍在使用的启动文件。结果不明先核对状态，避免重复操作。
-
-## 遇到问题
-
-- **原网页关闭了**。重新登录，选择「连接电脑」。Mac 点菜单栏图标，Windows 右键点任务栏通知区域的图标，选择「复制配对码」。输入 8 位码，5 分钟内有效。1.2.0 需手动输入。
-- **等待 Codex 退出**。保存工作后从桌面正常退出 Codex。连接器会重新打开它。若桌面已重开仍无法连接，检查本机 Codex 登录和系统授权。
-- **没有配对码**。先看状态。已连接就直接回网页。未配对或已过期时，打开 Codex Remote，选「连接这台电脑」。连接失败时点状态查看原因。
-- **检测到旧版配置**。请本机 Codex 先只读核对旧共享启动项、计划任务、进程和用户环境中的 CLI 设置。只在本人同意后备份并停用已核实的旧 Remote 项。保留其他启动配置，不按进程名结束程序。
-- **旧包升级**。1.2.0 用户先保存工作，确认任务已结束，再从旧菜单退出连接器，按上方校验后手动安装。已保存的配对可继续使用。旧版本没有卸载命令时，先在网页解绑，再从原菜单停用登录启动和管理技能，退出连接器。保留项目、对话和上传文件。
+原网页关闭且连接仍在等待确认时，用相同的运行时执行 `manager.mjs --background-open` 在本机浏览器重新打开确认页。配对过期时回到网页重新复制指令。仅核对本人发起的请求，两边账号和验证词要一致。
